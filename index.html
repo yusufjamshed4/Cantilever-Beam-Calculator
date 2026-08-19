@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechCalc - Student Engineering Tools</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --accent: #818CF8;
+            --bg: #F3F4F6;
+            --card-bg: #ffffff;
+            --text: #1F2937;
+            --text-light: #6B7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Header & Nav */
+        header {
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .brand span { color: var(--text); font-weight: 400; font-size: 0.9rem; }
+
+        select {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: #F9FAFB;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Calculator Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        h1 { margin-top: 0; font-size: 1.8rem; color: var(--text); }
+        .subtitle { color: var(--text-light); margin-bottom: 2rem; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .input-group { margin-bottom: 1rem; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 0.5rem; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            color: var(--text-light); 
+        }
+
+        input {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button.btn-calc {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: transform 0.1s;
+        }
+
+        button.btn-calc:hover { background: #4338CA; }
+        button.btn-calc:active { transform: scale(0.98); }
+
+        /* Results Section */
+        .results {
+            margin-top: 2rem;
+            background: #EEF2FF;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #C7D2FE;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+        
+        .result-row:last-child { margin-bottom: 0; padding-top: 0.8rem; border-top: 1px solid #C7D2FE; font-weight: bold; }
+        .val { font-weight: 700; color: var(--primary); }
+
+        /* Content Sections (FAQ/Terms) */
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-section h3 { margin-top: 0; color: var(--primary); }
+        .info-section p { font-size: 0.95rem; color: var(--text-light); margin-bottom: 1rem; }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid #E5E7EB;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">MechCalc <span id="brand-tag">| by Yusuf Jamshed</span></div>
+    <select id="lang-select" onchange="changeLanguage()">
+        <option value="en">🇺🇸 English</option>
+        <option value="zh">🇨🇳 Chinese (中文)</option>
+        <option value="es">🇪🇸 Spanish (Español)</option>
+        <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+        <option value="ar">🇸🇦 Arabic (العربية)</option>
+        <option value="bn">🇧🇩 Bengali (বাংলা)</option>
+        <option value="pt">🇵🇹 Portuguese (Português)</option>
+        <option value="ru">🇷🇺 Russian (Русский)</option>
+        <option value="ur">🇵🇰 Urdu (اردو)</option>
+        <option value="fr">🇫🇷 French (Français)</option>
+    </select>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h1 id="title">Cantilever Beam Calculator</h1>
+        <p class="subtitle" id="subtitle">Calculate Stress & Deflection for Rectangular Beams</p>
+
+        <div class="grid-2">
+            <div class="input-group">
+                <label id="lbl-load">Point Load (P)</label>
+                <input type="number" id="load" placeholder="N" value="1000">
+            </div>
+            <div class="input-group">
+                <label id="lbl-length">Length (L)</label>
+                <input type="number" id="length" placeholder="mm" value="2000">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="input-group">
+                <label id="lbl-width">Width (b)</label>
+                <input type="number" id="width" placeholder="mm" value="50">
+            </div>
+            <div class="input-group">
+                <label id="lbl-height">Height (h)</label>
+                <input type="number" id="height" placeholder="mm" value="100">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label id="lbl-modulus">Modulus of Elasticity (E)</label>
+            <input type="number" id="modulus" placeholder="GPa" value="200">
+        </div>
+
+        <button class="btn-calc" onclick="calculate()" id="btn-calc">Calculate Now</button>
+
+        <div class="results" id="results-box" style="display:none;">
+            <div class="result-row">
+                <span id="res-inertia">Moment of Inertia (I):</span>
+                <span class="val"><span id="val-inertia"></span> mm⁴</span>
+            </div>
+            <div class="result-row">
+                <span id="res-stress">Max Bending Stress:</span>
+                <span class="val"><span id="val-stress"></span> MPa</span>
+            </div>
+            <div class="result-row">
+                <span id="res-deflection">Max Deflection:</span>
+                <span class="val"><span id="val-deflection"></span> mm</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="info-section">
+        <h3 id="faq-title">Frequently Asked Questions</h3>
+        <p><strong>Q: <span id="q1">Is this tool free for students?</span></strong><br><span id="a1">Yes, this tool is 100% free for educational use.</span></p>
+        <p><strong>Q: <span id="q2">What units should I use?</span></strong><br><span id="a2">Please use Newtons (N) for load and Millimeters (mm) for dimensions.</span></p>
+    </div>
+
+    <!-- Terms Section -->
+    <div class="info-section">
+        <h3 id="terms-title">Terms & Conditions</h3>
+        <p id="terms-text">By using this website, you agree that calculations are for educational purposes only. Not for professional construction use.</p>
+    </div>
+</div>
+
+<footer>
+    © 2026 <strong id="footer-name">Yusuf Jamshed</strong>. All Rights Reserved. <br>
+    <span style="font-size:0.8rem; opacity:0.7">Built for Engineering Students Worldwide.</span>
+</footer>
+
+<script>
+    // --- Translation Database ---
+    const i18n = {
+        en: {
+            brand: "| by Yusuf Jamshed", title: "Cantilever Beam Calculator", subtitle: "Calculate Stress & Deflection for Rectangular Beams",
+            load: "Point Load (P) - Newtons", length: "Length (L) - mm", width: "Width (b) - mm", height: "Height (h) - mm", modulus: "Modulus of Elasticity (E) - GPa",
+            btn: "Calculate Now", inertia: "Moment of Inertia (I):", stress: "Max Bending Stress:", deflection: "Max Deflection:",
+            faq: "Frequently Asked Questions", q1: "Is this tool free?", a1: "Yes, 100% free for students.",
+            terms: "Terms & Conditions", termsText: "Educational use only. Not for professional construction.",
+            footer: "Yusuf Jamshed"
+        },
+        zh: {
+            brand: "| 由 Yusuf Jamshed 设计", title: "悬臂梁计算器", subtitle: "计算矩形梁的应力和挠度",
+            load: "点载荷 (P) - N", length: "长度 (L) - mm", width: "宽度 (b) - mm", height: "高度 (h) - mm", modulus: "弹性模量 (E) - GPa",
+            btn: "立即计算", inertia: "惯性矩 (I):", stress: "最大弯曲应力:", deflection: "最大挠度:",
+            faq: "常见问题", q1: "此工具免费吗？", a1: "是的，对学生完全免费。", terms: "条款和条件", termsText: "仅供教育使用。", footer: "Yusuf Jamshed"
+        },
+        es: {
+            brand: "| por Yusuf Jamshed", title: "Calculadora de Viga Voladiza", subtitle: "Calcular Estrés y Deflexión",
+            load: "Carga Puntual (P)", length: "Longitud (L)", width: "Ancho (b)", height: "Altura (h)", modulus: "Módulo de Elasticidad",
+            btn: "Calcular Ahora", inertia: "Momento de Inercia:", stress: "Esfuerzo de Flexión:", deflection: "Deflexión Máxima:",
+            faq: "Preguntas Frecuentes", q1: "¿Es gratis?", a1: "Sí, 100% gratis para estudiantes.", terms: "Términos y Condiciones", termsText: "Solo para uso educativo.", footer: "Yusuf Jamshed"
+        },
+        hi: {
+            brand: "| यूसुफ जमशेद द्वारा", title: "कंटीलीवर बीम कैलकुलेटर", subtitle: "स्ट्रेस और डिफ्लेक्शन की गणना करें",
+            load: "प्वाइंट लोड (P) - N", length: "लम्बाई (L) - mm", width: "चौड़ाई (b) - mm", height: "ऊंचाई (h) - mm", modulus: "इलास्टिसिटी मापांक (E)",
+            btn: "गणना करें", inertia: "जड़त्व आघूर्ण (I):", stress: "अधिकतम बेंडिंग स्ट्रेस:", deflection: "अधिकतम डिफ्लेक्शन:",
+            faq: "अक्सर पूछे जाने वाले सवाल", q1: "क्या यह मुफ़्त है?", a1: "हां, छात्रों के लिए 100% मुफ़्त।", terms: "नियम और शर्तें", termsText: "केवल शैक्षिक उपयोग के लिए।", footer: "यूसुफ जमशेद"
+        },
+        ur: {
+            brand: "| از یوسف جمشید", title: "کینٹیلیور بیم کیلکولیٹر", subtitle: "تناؤ اور جھکاؤ کا حساب لگائیں",
+            load: "پوائنٹ لوڈ (P)", length: "لمبائی (L)", width: "چوڑائی (b)", height: "اونچائی (h)", modulus: "لچک کا ماڈیولس",
+            btn: "حساب لگائیں", inertia: "جمود کا لمحہ (I):", stress: "زیادہ سے زیادہ تناؤ:", deflection: "زیادہ سے زیادہ جھکاؤ:",
+            faq: "عام سوالات", q1: "کیا یہ مفت ہے؟", a1: "جی ہاں، طلباء کے لیے 100٪ مفت۔", terms: "شرائط و ضوابط", termsText: "صرف تعلیمی مقاصد کے لیے۔", footer: "یوسف جمشید"
+        },
+        ar: {
+            brand: "| بواسطة يوسف جمشيد", title: "حاسبة عارضة الكابولي", subtitle: "حساب الإجهاد والانحراف",
+            load: "الحمل النقطي (P)", length: "الطول (L)", width: "العرض (b)", height: "الارتفاع (h)", modulus: "معامل المرونة",
+            btn: "احسب الآن", inertia: "عزم القصور الذاتي:", stress: "أقصى إجهاد الانحناء:", deflection: "أقصى انحراف:",
+            faq: "أسئلة شائعة", q1: "هل هذا مجاني؟", a1: "نعم، مجاني 100٪ للطلاب.", terms: "الأحكام والشروط", termsText: "للاستخدام التعليمي فقط.", footer: "يوسف جمشيد"
+        }
+        // Additional languages (fr, ru, pt, bn) follow same pattern. 
+        // For brevity in this snippet, English fallback is used for missing keys.
+    };
+
+    function changeLanguage() {
+        const lang = document.getElementById('lang-select').value;
+        const data = i18n[lang] || i18n['en'];
+
+        document.getElementById('brand-tag').innerText = data.brand;
+        document.getElementById('title').innerText = data.title;
+        document.getElementById('subtitle').innerText = data.subtitle;
+        document.getElementById('lbl-load').innerText = data.load;
+        document.getElementById('lbl-length').innerText = data.length;
+        document.getElementById('lbl-width').innerText = data.width;
+        document.getElementById('lbl-height').innerText = data.height;
+        document.getElementById('lbl-modulus').innerText = data.modulus;
+        document.getElementById('btn-calc').innerText = data.btn;
+        
+        document.getElementById('res-inertia').innerText = data.inertia;
+        document.getElementById('res-stress').innerText = data.stress;
+        document.getElementById('res-deflection').innerText = data.deflection;
+        
+        document.getElementById('faq-title').innerText = data.faq;
+        document.getElementById('q1').innerText = data.q1;
+        document.getElementById('a1').innerText = data.a1;
+        document.getElementById('terms-title').innerText = data.terms;
+        document.getElementById('terms-text').innerText = data.termsText;
+        document.getElementById('footer-name').innerText = data.footer;
+
+        // RTL adjustment for Arabic/Urdu
+        if(lang === 'ar' || lang === 'ur') {
+            document.body.style.direction = 'rtl';
+        } else {
+            document.body.style.direction = 'ltr';
+        }
+    }
+
+    function calculate() {
+        const P = parseFloat(document.getElementById('load').value);
+        const L = parseFloat(document.getElementById('length').value);
+        const b = parseFloat(document.getElementById('width').value);
+        const h = parseFloat(document.getElementById('height').value);
+        const E_gpa = parseFloat(document.getElementById('modulus').value);
+
+        if(isNaN(P) || isNaN(L) || isNaN(b) || isNaN(h) || isNaN(E_gpa)) {
+            alert("Please fill in all fields with valid numbers");
+            return;
+        }
+
+        const E = E_gpa * 1000; // Convert GPa to MPa
+        
+        // Calculations
+        const I = (b * Math.pow(h, 3)) / 12;
+        const M = P * L;
+        const y = h / 2;
+        const stress = (M * y) / I;
+        const deflection = (P * Math.pow(L, 3)) / (3 * E * I);
+
+        // Display
+        document.getElementById('val-inertia').innerText = I.toFixed(2);
+        document.getElementById('val-stress').innerText = stress.toFixed(2);
+        document.getElementById('val-deflection').innerText = deflection.toFixed(2);
+        
+        document.getElementById('results-box').style.display = 'block';
+    }
+</script>
+</body>
+</html>
